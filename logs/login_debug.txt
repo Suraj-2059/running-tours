@@ -1,0 +1,17 @@
+
+--- 2026-06-01T05:34:02+02:00 ---
+Array
+(
+    [POST] => Array
+        (
+            [_csrf_token] => 93e6a64b60155d4238209c645b3d075654238d7e7ec69c542393b7bf0a823469
+            [email] => admin@runningtoursnepal.com
+            [password] => Admin@2026
+        )
+
+    [SESSION] => Array
+        (
+            [_csrf_token] => 93e6a64b60155d4238209c645b3d075654238d7e7ec69c542393b7bf0a823469
+        )
+
+)
