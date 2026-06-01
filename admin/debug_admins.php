@@ -1,14 +1,13 @@
 <?php
 // Temporary debug page: lists admin_users
-require_once dirname(__DIR__) . '/config/config.php';
-require_once dirname(__DIR__) . '/functions.php';
-require_once dirname(__DIR__) . '/databases/database.php';
+require_once __DIR__ . '/config/config.php';
+require_once dirname(__DIR__) . '/includes/functions.php';
+require_once dirname(__DIR__) . '/includes/database.php';
 
 header('Content-Type: text/html; charset=utf-8');
 echo '<h2>Admin Users (debug)</h2>';
 try {
-    $pdo  = Database::connect();
-    $rows = $pdo->query('SELECT id, name, email, role, status, last_login_at FROM admin_users')->fetchAll();
+    $rows = db_fetch_all('SELECT id, name, email, role, status, last_login_at FROM admin_users');
     if (empty($rows)) {
         echo '<p><em>No admin users found.</em></p>';
     } else {

@@ -1,0 +1,424 @@
+<!--
+  ================================================================
+  REPLACEMENT SNIPPETS FOR index.php
+  ================================================================
+  There are TWO sections to replace in your index.php:
+
+  1.  The Registration Panel  (currently lines 1568–1635)
+  2.  The Contact Form        (currently lines 2240–2275)
+
+  PROBLEMS FIXED:
+  - Added <form> tags with method, action, and id attributes
+  - Added name="" attributes to every input/select/textarea
+  - Added CSRF token hidden field
+  - Added client-side validation
+  - Added AJAX fetch() submission with loading state + feedback
+  - Contact form: same fixes
+  ================================================================
+-->
+
+
+<!-- ============================================================
+     1.  REGISTRATION PANEL  — replace the entire <div class="reg-panel"> block
+     ============================================================ -->
+<div class="reg-overlay" id="regOverlay" onclick="closeReg()"></div>
+
+<div class="reg-panel" id="regPanel">
+  <button class="reg-close" onclick="closeReg()" type="button">✕</button>
+  <h2>Reserve Your<br><em style="color:var(--gold);font-style:italic;">Adventure</em></h2>
+  <p class="reg-sub">Join the world's most extraordinary running tours through the Himalayas. Complete the form and our team will craft your perfect itinerary.</p>
+  <div class="reg-divider"></div>
+
+  <!-- SUCCESS STATE (hidden until submission) -->
+  <div id="regSuccess" style="display:none;text-align:center;padding:40px 0;">
+    <div style="font-size:48px;margin-bottom:16px;">🎉</div>
+    <h3 style="color:var(--gold);font-family:var(--font-display);font-size:1.8rem;margin-bottom:12px;">You're Registered!</h3>
+    <p style="color:var(--muted);line-height:1.8;margin-bottom:8px;">Check your inbox — a confirmation with your reference number is on its way.</p>
+    <p id="regRefNo" style="font-family:monospace;font-size:1.1rem;color:var(--gold-light);font-weight:700;margin-top:16px;"></p>
+  </div>
+
+  <!-- FORM -->
+  <form id="regForm"
+        method="POST"
+        action="/api/register_process.php"
+        novalidate>
+
+    <!-- CSRF token (PHP renders this; keep it exactly as below) -->
+    <input type="hidden" name="csrf_token" value="<?= generate_csrf() ?>">
+
+    <div class="reg-row">
+      <div class="reg-field">
+        <label for="reg_first_name">First Name <span style="color:var(--ember)">*</span></label>
+        <input type="text"
+               id="reg_first_name"
+               name="first_name"
+               placeholder="John"
+               autocomplete="given-name"
+               required>
+      </div>
+      <div class="reg-field">
+        <label for="reg_last_name">Last Name <span style="color:var(--ember)">*</span></label>
+        <input type="text"
+               id="reg_last_name"
+               name="last_name"
+               placeholder="Doe"
+               autocomplete="family-name"
+               required>
+      </div>
+    </div>
+
+    <div class="reg-field">
+      <label for="reg_email">Email Address <span style="color:var(--ember)">*</span></label>
+      <input type="email"
+             id="reg_email"
+             name="email"
+             placeholder="john@example.com"
+             autocomplete="email"
+             required>
+    </div>
+
+    <div class="reg-field">
+      <label for="reg_phone">Phone / WhatsApp</label>
+      <input type="tel"
+             id="reg_phone"
+             name="phone"
+             placeholder="+1 555 000 0000"
+             autocomplete="tel">
+    </div>
+
+    <div class="reg-field">
+      <label for="reg_package">Choose Package <span style="color:var(--ember)">*</span></label>
+      <select id="reg_package" name="package_name" required>
+        <option value="">— Select a tour —</option>
+        <option value="Annapurna Base Camp Trek (14 Days)">Annapurna Base Camp Trek (14 Days)</option>
+        <option value="Everest Three Passes Challenge (18 Days)">Everest Three Passes Challenge (18 Days)</option>
+        <option value="Kathmandu Ring Road Run (3 Days)">Kathmandu Ring Road Run (3 Days)</option>
+        <option value="Manaslu Circuit Trek (16 Days)">Manaslu Circuit Trek (16 Days)</option>
+        <option value="Everest Marathon (Race Day)">Everest Marathon (Race Day)</option>
+        <option value="Annapurna Trail Run (Race Day)">Annapurna Trail Run (Race Day)</option>
+        <option value="Custom Expedition">Custom Expedition</option>
+      </select>
+    </div>
+
+    <div class="reg-row">
+      <div class="reg-field">
+        <label for="reg_date">Preferred Date</label>
+        <input type="date"
+               id="reg_date"
+               name="preferred_date"
+               min="<?= date('Y-m-d', strtotime('+1 day')) ?>">
+      </div>
+      <div class="reg-field">
+        <label for="reg_group">Group Size</label>
+        <select id="reg_group" name="group_size">
+          <option value="">— Select —</option>
+          <option value="Solo">Solo</option>
+          <option value="2 People">2 People</option>
+          <option value="3–5 People">3–5 People</option>
+          <option value="6–10 People">6–10 People</option>
+          <option value="10+ People">10+ People</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="reg-field">
+      <label for="reg_special">Special Requirements</label>
+      <textarea id="reg_special"
+                name="special_requirements"
+                rows="3"
+                placeholder="Dietary needs, fitness level, questions..."></textarea>
+    </div>
+
+    <!-- Error message area -->
+    <div id="regError"
+         style="display:none;background:rgba(232,95,42,.12);border:1px solid var(--ember);
+                border-radius:8px;padding:12px 16px;margin-bottom:16px;
+                color:#ff8a6a;font-size:13px;line-height:1.6;">
+    </div>
+
+    <button type="submit" class="btn-submit-reg" id="regSubmitBtn">
+      <span id="regBtnText">Submit Registration →</span>
+      <span id="regBtnSpinner" style="display:none">⏳ Sending…</span>
+    </button>
+    <p class="reg-note">🔒 Your data is secure. We'll respond within 24 hours.</p>
+
+  </form><!-- /regForm -->
+</div><!-- /reg-panel -->
+
+
+<!-- ============================================================
+     2.  CONTACT FORM  — replace the <div class="contact-form reveal"> block
+     ============================================================ -->
+<div class="contact-form reveal">
+
+  <!-- SUCCESS STATE -->
+  <div id="contactSuccess" style="display:none;text-align:center;padding:60px 20px;">
+    <div style="font-size:48px;margin-bottom:16px;">✉️</div>
+    <h3 style="color:var(--gold);font-family:var(--font-display);font-size:1.8rem;margin-bottom:12px;">Message Sent!</h3>
+    <p style="color:var(--muted);line-height:1.8;">We've received your enquiry and will reply within 24 hours.</p>
+  </div>
+
+  <form id="contactForm"
+        method="POST"
+        action="/api/contact_process.php"
+        novalidate
+        style="width:100%">
+
+    <input type="hidden" name="csrf_token" value="<?= generate_csrf() ?>">
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="cf_first_name">First Name</label>
+        <input type="text"
+               id="cf_first_name"
+               name="first_name"
+               placeholder="Your name"
+               autocomplete="given-name"
+               required>
+      </div>
+      <div class="form-field">
+        <label for="cf_last_name">Last Name</label>
+        <input type="text"
+               id="cf_last_name"
+               name="last_name"
+               placeholder="Last name"
+               autocomplete="family-name"
+               required>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="cf_email">Email Address</label>
+      <input type="email"
+             id="cf_email"
+             name="email"
+             placeholder="your@email.com"
+             autocomplete="email"
+             required>
+    </div>
+
+    <div class="form-field">
+      <label for="cf_package">Package of Interest</label>
+      <select id="cf_package" name="package_interest">
+        <option value="">— Choose a package —</option>
+        <option value="Annapurna Base Camp Trek">Annapurna Base Camp Trek</option>
+        <option value="Everest Three Passes">Everest Three Passes</option>
+        <option value="Kathmandu Ring Road Run">Kathmandu Ring Road Run</option>
+        <option value="Manaslu Circuit Trek">Manaslu Circuit Trek</option>
+        <option value="Everest Marathon">Everest Marathon</option>
+        <option value="Custom Expedition">Custom Expedition</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="cf_message">Your Message</label>
+      <textarea id="cf_message"
+                name="message"
+                rows="5"
+                placeholder="Tell us about your dream adventure, preferred dates, group size..."
+                required></textarea>
+    </div>
+
+    <!-- Error -->
+    <div id="contactError"
+         style="display:none;background:rgba(232,95,42,.12);border:1px solid var(--ember);
+                border-radius:8px;padding:12px 16px;margin-bottom:16px;
+                color:#ff8a6a;font-size:13px;">
+    </div>
+
+    <button type="submit" class="btn-send" id="cfSubmitBtn">
+      <span id="cfBtnText">Send Message →</span>
+      <span id="cfBtnSpinner" style="display:none">⏳ Sending…</span>
+    </button>
+
+  </form>
+</div><!-- /contact-form -->
+
+
+<!-- ============================================================
+     3.  JAVASCRIPT — add this block right before </body>
+         (replaces the existing openReg/closeReg script block)
+     ============================================================ -->
+<script>
+// ── Registration Panel toggle ──────────────────────────────────
+function openReg(packageName) {
+  if (packageName) {
+    const sel = document.getElementById('reg_package');
+    if (sel) {
+      // Try to match the option by value substring
+      Array.from(sel.options).forEach(opt => {
+        if (opt.value.toLowerCase().includes(packageName.toLowerCase())) {
+          sel.value = opt.value;
+        }
+      });
+    }
+  }
+  document.getElementById('regOverlay').classList.add('open');
+  document.getElementById('regPanel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReg() {
+  document.getElementById('regOverlay').classList.remove('open');
+  document.getElementById('regPanel').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeReg();
+});
+
+// ── Registration Form — AJAX submit ───────────────────────────
+document.getElementById('regForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const form     = this;
+  const errBox   = document.getElementById('regError');
+  const btnText  = document.getElementById('regBtnText');
+  const spinner  = document.getElementById('regBtnSpinner');
+  const btn      = document.getElementById('regSubmitBtn');
+
+  // Basic client-side check
+  const required = ['first_name', 'last_name', 'email', 'package_name'];
+  for (const name of required) {
+    if (!form.elements[name] || !form.elements[name].value.trim()) {
+      errBox.textContent = 'Please fill in all required fields.';
+      errBox.style.display = 'block';
+      form.elements[name].focus();
+      return;
+    }
+  }
+
+  errBox.style.display = 'none';
+  btn.disabled   = true;
+  btnText.style.display  = 'none';
+  spinner.style.display  = 'inline';
+
+  try {
+    const data = new FormData(form);
+    const res  = await fetch(form.action, { method: 'POST', body: data });
+    const json = await res.json();
+
+    if (json.success) {
+      form.style.display = 'none';
+      const successDiv = document.getElementById('regSuccess');
+      successDiv.style.display = 'block';
+      if (json.data && json.data.reference_no) {
+        document.getElementById('regRefNo').textContent =
+          'Your Reference: ' + json.data.reference_no;
+      }
+    } else {
+      errBox.textContent = json.message || 'Something went wrong. Please try again.';
+      errBox.style.display = 'block';
+    }
+  } catch (err) {
+    errBox.textContent = 'Network error. Please check your connection and try again.';
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled  = false;
+    btnText.style.display = 'inline';
+    spinner.style.display = 'none';
+  }
+});
+
+// ── Contact Form — AJAX submit ────────────────────────────────
+document.getElementById('contactForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const form    = this;
+  const errBox  = document.getElementById('contactError');
+  const btnText = document.getElementById('cfBtnText');
+  const spinner = document.getElementById('cfBtnSpinner');
+  const btn     = document.getElementById('cfSubmitBtn');
+
+  errBox.style.display = 'none';
+  btn.disabled   = true;
+  btnText.style.display  = 'none';
+  spinner.style.display  = 'inline';
+
+  try {
+    const data = new FormData(form);
+    const res  = await fetch(form.action, { method: 'POST', body: data });
+    const json = await res.json();
+
+    if (json.success) {
+      form.style.display = 'none';
+      document.getElementById('contactSuccess').style.display = 'block';
+    } else {
+      errBox.textContent = json.message || 'Something went wrong. Please try again.';
+      errBox.style.display = 'block';
+    }
+  } catch (err) {
+    errBox.textContent = 'Network error. Please check your connection and try again.';
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled  = false;
+    btnText.style.display = 'inline';
+    spinner.style.display = 'none';
+  }
+});
+
+// ── Hero slider ───────────────────────────────────────────────
+const slides     = document.querySelectorAll('.slide');
+const indicators = document.querySelectorAll('.indicator');
+let currentSlide = 0;
+
+function goToSlide(n) {
+  slides[currentSlide].classList.remove('active');
+  indicators[currentSlide].classList.remove('active');
+  currentSlide = n;
+  slides[currentSlide].classList.add('active');
+  indicators[currentSlide].classList.add('active');
+}
+setInterval(() => goToSlide((currentSlide + 1) % slides.length), 5000);
+
+// ── Header scroll ─────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('mainHeader').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── Scroll reveal ─────────────────────────────────────────────
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      entry.target.style.transitionDelay = (i * 0.08) + 's';
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(r => revealObs.observe(r));
+
+// ── Testimonial pause on hover ────────────────────────────────
+document.querySelectorAll('.testi-track-wrap').forEach(wrap => {
+  wrap.addEventListener('mouseenter', () =>
+    wrap.querySelectorAll('.testi-track').forEach(t => t.classList.add('paused')));
+  wrap.addEventListener('mouseleave', () =>
+    wrap.querySelectorAll('.testi-track').forEach(t => t.classList.remove('paused')));
+});
+
+// ── Counter animation ─────────────────────────────────────────
+function animateCounter(el, target, suffix = '') {
+  let start = 0;
+  const step = (ts) => {
+    if (!start) start = ts;
+    const p = Math.min((ts - start) / 2000, 1);
+    el.textContent = Math.floor((1 - Math.pow(1 - p, 3)) * target) + suffix;
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const statsBar = document.querySelector('.stats-bar');
+if (statsBar) {
+  new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      const nums = [
+        { el: document.querySelectorAll('.stat-number')[0], val: 12,   suffix: '+' },
+        { el: document.querySelectorAll('.stat-number')[1], val: 2400, suffix: '+' },
+        { el: document.querySelectorAll('.stat-number')[2], val: 18,   suffix: '' },
+        { el: document.querySelectorAll('.stat-number')[3], val: 98,   suffix: '%' },
+      ];
+      nums.forEach(n => animateCounter(n.el, n.val, n.suffix));
+    }
+  }, { threshold: 0.5 }).observe(statsBar);
+}
+</script>

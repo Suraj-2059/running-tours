@@ -8,7 +8,12 @@ require_once __DIR__ . '/config/config.php';
 require_once dirname(__DIR__) . '/functions.php';
 
 // ─────────────────────────────────────────────
-// 2. SESSION START (SAFE)
+// 2. DATABASE CLASSES
+// ─────────────────────────────────────────────
+require_once __DIR__ . '/databases/database.php';
+
+// ─────────────────────────────────────────────
+// 3. SESSION START (SAFE)
 // ─────────────────────────────────────────────
 if (function_exists('admin_start_session')) {
     admin_start_session();
@@ -19,7 +24,7 @@ if (function_exists('admin_start_session')) {
 }
 
 // ─────────────────────────────────────────────
-// 3. DEBUG (OPTIONAL)
+// 4. DEBUG (OPTIONAL)
 // ─────────────────────────────────────────────
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');

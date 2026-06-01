@@ -6,7 +6,6 @@
 // =============================================================
 
 require_once __DIR__ . '/config/config.php';
-require_once __DIR__ . '/databases/database.php';
 
 cors_headers();
 header('Content-Type: application/json; charset=utf-8');
